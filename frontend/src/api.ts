@@ -1,0 +1,125 @@
+// API configuration and types
+const API_BASE_URL = "http://localhost:8000";
+
+export interface Tournament {
+  id: number;
+  question: string;
+  status: string;
+}
+
+export interface TournamentDetail {
+  id: number;
+  question: string;
+  status: string;
+  prompts: Array<{
+    id: number;
+    prompt_text: string;
+    llm_response?: string;
+  }>;
+}
+
+export interface Pair {
+  prompt_a: {
+    id: number;
+    prompt_text: string;
+    llm_response: string;
+  };
+  prompt_b: {
+    id: number;
+    prompt_text: string;
+    llm_response: string;
+  };
+}
+
+export interface LeaderboardRow {
+  prompt_id: number;
+  prompt_text: string;
+  wins: number;
+  losses: number;
+  win_rate: number;
+}
+
+export interface CreateTournamentRequest {
+  question: string;
+  prompts: string[];
+  start_date?: string;
+  end_date?: string;
+}
+
+export interface VoteRequest {
+  prompt_a_id: number;
+  prompt_b_id: number;
+  winner_prompt_id: number;
+  session_id: string;
+}
+
+// API functions
+export const api = {
+  async getTournaments(): Promise<Tournament[]> {
+    const response = await fetch(`${API_BASE_URL}/tournaments`);
+    if (!response.ok) throw new Error("Failed to fetch tournaments");
+    return response.json();
+  },
+
+  async getTournament(id: number): Promise<TournamentDetail> {
+    const response = await fetch(`${API_BASE_URL}/tournaments/${id}`);
+    if (!response.ok) throw new Error("Failed to fetch tournament");
+    return response.json();
+  },
+
+  async createTournament(
+    tournament: CreateTournamentRequest
+  ): Promise<Tournament> {
+    const response = await fetch(`${API_BASE_URL}/admin/tournaments`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(tournament),
+    });
+    if (!response.ok) throw new Error("Failed to create tournament");
+    return response.json();
+  },
+
+  async getNextPair(
+    tournamentId: number,
+    sessionId: string
+  ): Promise<Pair | null> {
+    const response = await fetch(
+      `${API_BASE_URL}/tournaments/${tournamentId}/next-pair?session_id=${sessionId}`
+    );
+
+    // 204 No Content means no more pairs available
+    if (response.status === 204) {
+      return null;
+    }
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch next pair");
+    }
+
+    return response.json();
+  },
+
+  async castVote(tournamentId: number, vote: VoteRequest): Promise<void> {
+    const response = await fetch(
+      `${API_BASE_URL}/tournaments/${tournamentId}/vote`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(vote),
+      }
+    );
+    if (!response.ok) throw new Error("Failed to cast vote");
+  },
+
+  async getLeaderboard(tournamentId: number): Promise<LeaderboardRow[]> {
+    const response = await fetch(
+      `${API_BASE_URL}/tournaments/${tournamentId}/leaderboard`
+    );
+    if (!response.ok) throw new Error("Failed to fetch leaderboard");
+    return response.json();
+  },
+};
