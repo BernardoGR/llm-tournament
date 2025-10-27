@@ -38,6 +38,8 @@ export interface Pair {
     llm_response: string;
     source?: string;
   };
+  total_pairs: number;
+  session_progress: number;
 }
 
 export interface LeaderboardRow {

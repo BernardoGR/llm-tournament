@@ -62,6 +62,8 @@ class PairResponse(BaseModel):
 
     prompt_a: PromptInfo
     prompt_b: PromptInfo
+    total_pairs: int
+    session_progress: float
 
 
 class LeaderboardRow(BaseModel):

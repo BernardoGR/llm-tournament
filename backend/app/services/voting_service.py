@@ -71,7 +71,15 @@ class VotingService:
         if not prompt_a_info or not prompt_b_info:
             return None
 
-        return PairResponse(prompt_a=prompt_a_info, prompt_b=prompt_b_info)
+        total_pairs = len(pairs)
+        session_progress = len(voted_pairs) / total_pairs if total_pairs > 0 else 0.0
+
+        return PairResponse(
+            prompt_a=prompt_a_info,
+            prompt_b=prompt_b_info,
+            total_pairs=total_pairs,
+            session_progress=session_progress,
+        )
 
     def cast_vote(self, tournament_id: int, vote_data: VoteRequest) -> bool:
         """Cast a vote for a pair."""

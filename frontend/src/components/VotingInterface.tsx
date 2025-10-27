@@ -12,8 +12,27 @@ const VotingInterface: React.FC<VotingInterfaceProps> = ({
   voting,
   onVote,
 }) => {
+  const progressPercentage = Math.round(currentPair.session_progress * 100);
+  const votedCount = Math.round(
+    currentPair.session_progress * currentPair.total_pairs
+  );
+
   return (
     <div className="voting-interface">
+      <div className="voting-progress">
+        <div className="progress-info">
+          <span>
+            Your Progress: {votedCount} / {currentPair.total_pairs} pairs
+          </span>
+          <span>{progressPercentage}%</span>
+        </div>
+        <div className="progress-bar">
+          <div
+            className="progress-fill"
+            style={{ width: `${progressPercentage}%` }}
+          ></div>
+        </div>
+      </div>
       <h3>Which response is better?</h3>
       <div className="prompt-comparison">
         <div className="prompt-card">
