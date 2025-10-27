@@ -32,29 +32,22 @@ class VotingService:
         if len(prompts) < 2:
             return None
 
-        # Create prompt mapping
-        prompt_map = {p.id: p for p in prompts}
         pairs = compute_pairs([p.id for p in prompts])
 
-        # Count votes per pair
-        pair_counts = {}
-        for a, b in pairs:
-            votes = self.db.exec(
-                select(Vote).where(
-                    (Vote.tournament_id == tournament_id)
-                    & (Vote.prompt_a_id == a)
-                    & (Vote.prompt_b_id == b)
-                )
-            ).all()
-            pair_counts[(a, b)] = len(votes)
-
-        # Get pairs already voted by this session
-        session_votes = self.db.exec(
-            select(Vote).where(
-                (Vote.tournament_id == tournament_id) & (Vote.session_id == session_id)
-            )
+        # Fetch all votes for this tournament once
+        all_votes = self.db.exec(
+            select(Vote).where(Vote.tournament_id == tournament_id)
         ).all()
-        voted_pairs = {(v.prompt_a_id, v.prompt_b_id) for v in session_votes}
+
+        # Count votes per pair and track session's voted pairs
+        pair_counts = {pair: 0 for pair in pairs}
+        voted_pairs = set()
+
+        for vote in all_votes:
+            pair = normalize_pair(vote.prompt_a_id, vote.prompt_b_id)
+            pair_counts[pair] = pair_counts.get(pair, 0) + 1
+            if vote.session_id == session_id:
+                voted_pairs.add(pair)
 
         # Find candidates (pairs not voted by this session)
         candidates = [
