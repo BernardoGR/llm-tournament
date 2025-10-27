@@ -82,9 +82,18 @@ class GenerationService:
                 messages=[
                     {
                         "role": "system",
-                        "content": f"You are helping the user answer this question: {question}",
+                        "content": (
+                            "You are simulating how an LLM would answer a given question using a specific prompt. "
+                            "Follow the prompt's wording exactly and respond only with the model's final answer."
+                        ),
                     },
-                    {"role": "user", "content": prompt_text},
+                    {
+                        "role": "user",
+                        "content": (
+                            f"Question:\n{question}\n\n"
+                            f"Prompt to execute:\n{prompt_text}"
+                        ),
+                    },
                 ],
                 temperature=settings.DEFAULT_TEMPERATURE,
                 max_tokens=settings.DEFAULT_MAX_TOKENS,

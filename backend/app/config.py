@@ -28,7 +28,7 @@ class Settings:
 
     # LLM Settings
     DEFAULT_MODEL: str = "gpt-3.5-turbo"
-    DEFAULT_TEMPERATURE: float = 0.7
+    DEFAULT_TEMPERATURE: float = 0.2
     DEFAULT_MAX_TOKENS: int = 150
 
 
