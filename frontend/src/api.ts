@@ -30,11 +30,13 @@ export interface Pair {
     id: number;
     prompt_text: string;
     llm_response: string;
+    source?: string;
   };
   prompt_b: {
     id: number;
     prompt_text: string;
     llm_response: string;
+    source?: string;
   };
 }
 

@@ -42,7 +42,15 @@ This application allows you to:
 2. **Backend Setup**
    ```bash
    cd backend
+   
+   # Install dependencies
    pip install -r requirements.txt
+   
+   # Optional: Set up OpenAI API key for LLM generation mode
+   cp .env.example .env
+   # Edit .env and add your OpenAI API key
+   
+   # Start the backend
    python app.py
    ```
    The backend will start on `http://localhost:8000`
@@ -61,22 +69,43 @@ This application allows you to:
 ## Features
 
 ### Tournament Creation
+
 - **Admin Interface**: Create new tournaments with a question and multiple prompts
-- **Model Configuration**: Specify LLM model, temperature, and max tokens
-- **Flexible Prompts**: Add 2-10 prompts for comparison
-- **Auto-Processing**: Prompts are automatically processed with mock LLM responses
+- **Generation Modes**: Choose how responses are generated:
+  - **Mock**: Fast deterministic test responses (default)
+  - **Manual**: Paste pre-generated responses from external LLMs
+  - **LLM API**: Automatically generate responses using OpenAI (requires API key)
+- **Flexible Prompts**: Add 2+ prompts for comparison
+- **Fallback Handling**: Empty manual responses automatically fall back to mock mode
 
 ### Voting System
+
 - **Pairwise Comparison**: Compare two prompts at a time to reduce bias
 - **Session Management**: Prevents duplicate voting using browser sessions
 - **Progress Tracking**: Shows remaining pairs and voting progress
 - **Fair Distribution**: Ensures all prompt pairs get equal voting opportunities
 
 ### Leaderboard
+
 - **Real-time Results**: Live updates as votes are cast
 - **Win Rate Calculation**: Shows wins, losses, and win percentage
 - **Ranking System**: Prompts ranked by performance
 - **Visual Highlights**: Top 3 prompts highlighted with colors
+
+## Environment Variables
+
+The backend uses environment variables for configuration. Copy `.env.example` to `.env` in the backend directory:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+**Available Variables:**
+
+- `OPENAI_API_KEY` - Required for LLM generation mode. Get yours at [platform.openai.com](https://platform.openai.com/api-keys)
+
+**Note:** Mock and manual modes work without any API keys.
 
 ## API Documentation
 

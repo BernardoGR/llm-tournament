@@ -27,7 +27,16 @@ const VotingInterface: React.FC<VotingInterfaceProps> = ({
             </div>
             <div className="response-text">
               <strong>Response:</strong>
-              <p>{currentPair.prompt_a.llm_response}</p>
+              <pre className="response-content">
+                {currentPair.prompt_a.llm_response}
+              </pre>
+              {currentPair.prompt_a.source && (
+                <span
+                  className={`source-chip source-${currentPair.prompt_a.source}`}
+                >
+                  {currentPair.prompt_a.source}
+                </span>
+              )}
             </div>
           </div>
           <button
@@ -52,7 +61,16 @@ const VotingInterface: React.FC<VotingInterfaceProps> = ({
             </div>
             <div className="response-text">
               <strong>Response:</strong>
-              <p>{currentPair.prompt_b.llm_response}</p>
+              <pre className="response-content">
+                {currentPair.prompt_b.llm_response}
+              </pre>
+              {currentPair.prompt_b.source && (
+                <span
+                  className={`source-chip source-${currentPair.prompt_b.source}`}
+                >
+                  {currentPair.prompt_b.source}
+                </span>
+              )}
             </div>
           </div>
           <button

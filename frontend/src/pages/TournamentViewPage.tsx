@@ -135,7 +135,10 @@ const TournamentViewPage: React.FC = () => {
   return (
     <div className="tournament-view">
       <div className="tournament-header">
-        <h1>{tournament.question}</h1>
+        <div className="header-top">
+          <h1>{tournament.question}</h1>
+          <div className="session-badge">Session: {sessionId.slice(0, 8)}</div>
+        </div>
         <div className="view-controls">
           <button
             onClick={() => setViewMode("voting")}

@@ -3,10 +3,11 @@ Service for generating LLM responses for tournament prompts.
 """
 
 import hashlib
-import os
 import time
 from typing import Optional, Tuple
 from openai import OpenAI
+
+from app.config import settings
 
 
 class GenerationService:
@@ -14,8 +15,9 @@ class GenerationService:
 
     def __init__(self):
         """Initialize the generation service."""
-        api_key = os.getenv("OPENAI_API_KEY")
-        self.client = OpenAI(api_key=api_key) if api_key else None
+        self.client = (
+            OpenAI(api_key=settings.OPENAI_API_KEY) if settings.OPENAI_API_KEY else None
+        )
 
     def generate_response(
         self,
@@ -76,12 +78,16 @@ class GenerationService:
 
         try:
             response = self.client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model=settings.DEFAULT_MODEL,
                 messages=[
-                    {"role": "system", "content": prompt_text},
-                    {"role": "user", "content": question},
+                    {
+                        "role": "system",
+                        "content": f"You are helping the user answer this question: {question}",
+                    },
+                    {"role": "user", "content": prompt_text},
                 ],
-                temperature=0,
+                temperature=settings.DEFAULT_TEMPERATURE,
+                max_tokens=settings.DEFAULT_MAX_TOKENS,
                 timeout=15.0,
             )
 

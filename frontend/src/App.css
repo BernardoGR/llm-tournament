@@ -359,10 +359,29 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
 .tournament-header h1 {
   font-size: 2rem;
-  margin-bottom: 1rem;
+  margin: 0;
   color: #1e293b;
+}
+
+.session-badge {
+  background-color: #f1f5f9;
+  color: #64748b;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .tournament-meta {
@@ -474,6 +493,20 @@ body {
   border-radius: 0.5rem;
   border: 1px solid #e2e8f0;
   line-height: 1.6;
+}
+
+.response-content {
+  background: white;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-family: inherit;
+  margin: 0;
+  max-height: none;
+  overflow-y: visible;
 }
 
 .vote-btn {
@@ -640,6 +673,17 @@ body {
     gap: 0.5rem;
   }
 
+  .header-top {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .session-badge {
+    font-size: 0.7rem;
+    padding: 0.4rem 0.8rem;
+  }
+
   .table-header,
   .table-row {
     grid-template-columns: 60px 1fr 60px 60px 80px;
@@ -656,4 +700,31 @@ body {
   .form-actions {
     flex-direction: column;
   }
+}
+
+/* Source chip styling */
+.source-chip {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.source-manual {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.source-llm {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.source-mock {
+  background-color: #fef3c7;
+  color: #92400e;
 }

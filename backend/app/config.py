@@ -2,7 +2,12 @@
 Configuration settings for the LLM Tournament application.
 """
 
+import os
 from typing import Optional
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 
 class Settings:
@@ -18,8 +23,10 @@ class Settings:
     # CORS
     BACKEND_CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 
-    # LLM Settings (for future real LLM integration)
-    OPENAI_API_KEY: Optional[str] = None
+    # OpenAI
+    OPENAI_API_KEY: Optional[str] = os.getenv("OPENAI_API_KEY")
+
+    # LLM Settings
     DEFAULT_MODEL: str = "gpt-3.5-turbo"
     DEFAULT_TEMPERATURE: float = 0.7
     DEFAULT_MAX_TOKENS: int = 150

@@ -35,7 +35,7 @@ const CreateTournamentPage: React.FC = () => {
 
   const updateManualResponse = (index: number, value: string) => {
     const newResponses = [...manualResponses];
-    newResponses[index] = value.trim() || null;
+    newResponses[index] = value || null;
     setManualResponses(newResponses);
   };
 
@@ -60,10 +60,9 @@ const CreateTournamentPage: React.FC = () => {
 
       // Add manual responses if in manual mode
       if (generationMode === "manual") {
-        tournamentData.manual_responses = manualResponses.slice(
-          0,
-          validPrompts.length
-        );
+        tournamentData.manual_responses = manualResponses
+          .slice(0, validPrompts.length)
+          .map((response) => (response ? response.trim() || null : null));
       }
 
       const newTournament = await api.createTournament(tournamentData);

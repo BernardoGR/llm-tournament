@@ -187,4 +187,5 @@ class VotingService:
             id=prompt.id,
             prompt_text=prompt.prompt_text,
             llm_response=prompt.llm_response or "No response available",
+            source=prompt.source,
         )
