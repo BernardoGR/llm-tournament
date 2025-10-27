@@ -5,10 +5,12 @@ A web application for comparing multiple LLM prompts through head-to-head voting
 ## Overview
 
 This application allows you to:
-- Create tournaments with multiple prompts for the same question
-- Compare prompts through pairwise voting (1v1 battles)
-- View real-time leaderboards showing which prompts perform best
-- Support multiple users voting on the same tournament
+- Create tournaments with multiple prompts for the same question.
+- Compare prompts through pairwise voting (1v1 matches).
+- View real-time leaderboards showing which prompts perform best.
+- Support multiple users voting on the same tournament.
+
+![Tournament Widget Screenshot](docs/vote-screenshot.png)
 
 ## Tech Stack
 
@@ -24,12 +26,12 @@ This application allows you to:
 - React Router
 - Modern CSS with responsive design
 
-## Quick Start
+## Getting Started
 
 ### Prerequisites
-- Python 3.8 or higher
-- Node.js 16 or higher
-- npm or yarn
+- Python 3.8 or higher.
+- Node.js 16 or higher.
+- npm or yarn.
 
 ### Installation & Setup
 
@@ -41,56 +43,64 @@ This application allows you to:
 
 2. **Backend Setup**
    ```bash
+   # Create and activate virtual environment
    cd backend
+   python -m venv venv
+   source venv/bin/activate  # (or venv\Scripts\activate on Windows)
+   cd .. # return to root to run make commands
    
    # Install dependencies
-   pip install -r requirements.txt
+   make be-install
    
    # Optional: Set up OpenAI API key for LLM generation mode
    cp .env.example .env
    # Edit .env and add your OpenAI API key
    
    # Start the backend
-   python app.py
+   make be-run
    ```
    The backend will start on `http://localhost:8000`
 
 3. **Frontend Setup**
    ```bash
-   cd frontend
-   npm install
-   npm start
+   # Install dependencies
+   make fe-install
+   
+   # Start the frontend
+   make fe-start
    ```
    The frontend will start on `http://localhost:3000`
 
 4. **Access the Application**
-   Open your browser and navigate to `http://localhost:3000`
+   Once both backend (`:8000`) and frontend (`:3000`) are running, the app will be available at `http://localhost:3000`.
 
 ## Features
 
 ### Tournament Creation
 
-- **Admin Interface**: Create new tournaments with a question and multiple prompts
+- **Admin Interface**: Create new tournaments with a question and multiple prompts.
 - **Generation Modes**: Choose how responses are generated:
-  - **Mock**: Fast deterministic test responses (default)
-  - **Manual**: Paste pre-generated responses from external LLMs
-  - **LLM API**: Automatically generate responses using OpenAI (requires API key)
-- **Flexible Prompts**: Add 2+ prompts for comparison
-- **Fallback Handling**: Empty manual responses automatically fall back to mock mode
+  - **Mock**: Deterministic synthetic responses (no API needed).
+  - **Manual**: User-provided LLM outputs.
+  - **LLM API**: Calls OpenAI API (requires `OPENAI_API_KEY`).
+- **Flexible Prompts**: Add 2+ prompts for comparison.
+- **Fallback Handling**: Empty manual responses automatically fall back to mock mode.
+- **Tournament Data Persistence**: All tournament data and votes are stored in a local SQLite database (`backend/tournament.db`).
 
 ### Voting System
 
-- **Pairwise Comparison**: Compare two prompts at a time to reduce bias
-- **Session Management**: Prevents duplicate voting using browser sessions
-- **Progress Tracking**: Shows remaining pairs and voting progress
-- **Fair Distribution**: Ensures all prompt pairs get equal voting opportunities
+- **Pairwise Comparison**: Prompts are compared two at a time to reduce bias and cognitive load.
+- **Session Management**: Each browser session is uniquely identified, preventing duplicate votes on the same pair.
+- **Progress Tracking**: Displays how many pairs remain to be voted on and overall completion progress.
+- **Fair Distribution Algorithm**: Every unique prompt pair (A, B) is prioritized based on its total number of votes across all users.
+Pairs with the fewest global votes are served first, ensuring balanced coverage and equal exposure for all prompts.
 
 ### Leaderboard
 
-- **Real-time Results**: Live updates as votes are cast
-- **Win Rate Calculation**: Shows wins, losses, and win percentage
-- **Ranking System**: Prompts ranked by performance
-- **Visual Highlights**: Top 3 prompts highlighted with colors
+- **Real-time Results**: Live updates as votes are cast.
+- **Win Rate Calculation**: Shows wins, losses, and win ratio.
+- **Ranking System**: Prompts ranked by performance.
+- **Visual Highlights**: Top 3 prompts highlighted with colors.
 
 ## Environment Variables
 
@@ -107,99 +117,56 @@ cp .env.example .env
 
 **Note:** Mock and manual modes work without any API keys.
 
-## API Documentation
+### Backend Endpoints
 
-The FastAPI backend provides automatic API documentation:
-- **Swagger UI**: `http://localhost:8000/docs`
-- **ReDoc**: `http://localhost:8000/redoc`
+- `GET /tournaments` - List all tournaments.
+- `POST /admin/tournaments` - Create new tournament.
+- `GET /tournaments/{id}` - Get tournament details.
+- `GET /tournaments/{id}/next-pair` - Get next voting pair.
+- `POST /tournaments/{id}/vote` - Cast a vote.
+- `GET /tournaments/{id}/leaderboard` - Get current standings.
 
-### Key Endpoints
+### Frontend Routes
 
-- `GET /tournaments` - List all tournaments
-- `POST /admin/tournaments` - Create new tournament
-- `GET /tournaments/{id}` - Get tournament details
-- `GET /tournaments/{id}/next-pair` - Get next voting pair
-- `POST /tournaments/{id}/vote` - Cast a vote
-- `GET /tournaments/{id}/leaderboard` - Get current standings
+- `/` - Tournament list page showing all available tournaments.
+- `/admin/tournaments/create` - Admin page to create new tournaments.
+- `/tournaments/:id` - Tournament view page with voting interface and leaderboard toggle.
 
 ## Architecture
 
 ### Data Model
-- **Tournament**: Question, model settings, status
-- **Prompt**: Text prompts to compare
-- **PromptRun**: LLM responses and metadata
-- **Vote**: Individual pairwise votes with session tracking
+- **Tournament**: Question, model settings, status.
+- **Prompt**: Text prompts to compare.
+- **Vote**: Individual pairwise votes with session tracking.
 
 ### Voting Algorithm
 The system uses a round-robin approach where:
-1. All possible prompt pairs are generated
-2. Pairs with the fewest votes are prioritized
-3. Users can't vote on the same pair twice
-4. Results are calculated in real-time
+1. All possible prompt pairs are generated.
+2. Pairs with the fewest votes are prioritized.
+3. Users can't vote on the same pair twice.
+4. Results are calculated in real-time.
 
 ### Session Management
-- Uses UUID stored in localStorage for session tracking
-- Prevents duplicate voting without requiring user accounts
-- Sessions persist across browser refreshes
-
-## Development
-
-### Backend Development
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn app:app --reload --host 0.0.0.0 --port 8000
-```
-
-### Frontend Development
-```bash
-cd frontend
-npm install
-npm start
-```
-
-### Adding Real LLM Integration
-To replace mock responses with real LLM calls:
-
-1. Install OpenAI library: `pip install openai`
-2. Add your API key to environment variables
-3. Replace the mock response generation in `create_tournament()` with actual LLM calls
-
-Example:
-```python
-import openai
-
-# Replace mock LLM runs section with:
-for p in prompts:
-    response = openai.Completion.create(
-        model=body.model_name,
-        prompt=f"{body.question}\n\n{p.prompt_text}",
-        temperature=body.temperature,
-        max_tokens=body.max_tokens
-    )
-    run = PromptRun(
-        prompt_id=p.id,
-        llm_response=response.choices[0].text.strip(),
-        # ... other fields
-    )
-```
+- Uses UUID stored in localStorage for session tracking.
+- Prevents duplicate voting without requiring user accounts (because of time constraints).
+- Sessions persist across browser refreshes.
 
 ## Design Decisions
 
-1. **Pairwise Voting**: Reduces cognitive load and bias compared to ranking all prompts
-2. **Round-Robin**: Ensures fair comparison - every prompt competes against every other
-3. **Session-Based**: Simple user tracking without authentication overhead
-4. **Mock Responses**: Faster development and testing without API costs
+1. **Pairwise Voting**: Reduces cognitive load and bias compared to ranking all prompts directly in one go.
+2. **Round-Robin**: Ensures fair comparison - every prompt competes against every other.
+3. **Session-Based**: Simple user tracking without authentication overhead.
+4. **Manual and Mock Responses**: Faster development and testing without API costs.
 5. **Responsive Design**: Works well on desktop and mobile devices
 
 ## Future Enhancements
 
-- **Real LLM Integration**: Connect to OpenAI, Anthropic, or other APIs
+- **LLM Customization**: Allow the user to pick different models and parameters during tournament creation.
 - **User Authentication**: Persistent user accounts and voting history
-- **Advanced Analytics**: Confidence intervals, statistical significance
 - **Export Features**: Download results as CSV/PDF
 - **Tournament Templates**: Predefined questions and prompt sets
 - **Multi-Question Tournaments**: Compare prompts across multiple scenarios
+- **Match Limit Configuration**: As the number of prompts increases, the total matches grow exponentially (N*(N-1)/2). We could add a configurable limit to cap the maximum number of votes per pair or total matches per tournament.
 
 ## Troubleshooting
 
@@ -209,11 +176,11 @@ for p in prompts:
    - Ensure backend CORS is configured for `http://localhost:3000`
    - Check that both servers are running
 
-2. **Database Issues**
-   - Delete `tournament.db` to reset the database
+1. **Database Issues**
+   - Delete `backend/tournament.db` to reset the database
    - Check file permissions in the backend directory
 
-3. **Port Conflicts**
+1. **Port Conflicts**
    - Backend: Change port in `app.py` and update frontend API calls
    - Frontend: Use `npm start -- --port 3001` for different port
 
@@ -225,8 +192,5 @@ for p in prompts:
 
 ## License
 
-This project is created as a take-home assignment and is intended for evaluation purposes.
-
-## Contact
-
-For questions about this implementation, please reach out to the developer.
+**Developed by Bernardo Gómez Romero**  
+For the Hippocratic AI Full-Stack Engineer Challenge
