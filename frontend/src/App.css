@@ -52,6 +52,7 @@ body {
 .nav-links {
   display: flex;
   gap: 1.5rem;
+  align-items: center;
 }
 
 .nav-link {
@@ -73,6 +74,15 @@ body {
 
 .admin-link:hover {
   background-color: rgba(255, 255, 255, 0.25);
+}
+
+.session-badge {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.8rem;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  opacity: 0.9;
 }
 
 /* Main content */
@@ -215,6 +225,8 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border: 1px solid #e2e8f0;
   transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
 }
 
 .tournament-card:hover {
@@ -224,6 +236,7 @@ body {
 
 .tournament-header {
   margin-bottom: 1rem;
+  flex-grow: 1;
 }
 
 .tournament-header h3 {
@@ -257,7 +270,18 @@ body {
 }
 
 .tournament-actions {
-  text-align: right;
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.tournament-actions .btn {
+  flex: 1;
+}
+
+.share-btn {
+  white-space: nowrap;
 }
 
 /* Create Tournament Form */
@@ -359,29 +383,10 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.header-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
 .tournament-header h1 {
   font-size: 2rem;
-  margin: 0;
+  margin-bottom: 1rem;
   color: #1e293b;
-}
-
-.session-badge {
-  background-color: #f1f5f9;
-  color: #64748b;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  font-family: 'Courier New', monospace;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
 }
 
 .tournament-meta {
@@ -668,20 +673,26 @@ body {
     grid-template-columns: 1fr;
   }
 
+  .tournament-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .share-btn {
+    width: 100%;
+  }
+
   .tournament-meta {
     flex-direction: column;
     gap: 0.5rem;
   }
 
-  .header-top {
-    flex-direction: column;
-    gap: 1rem;
-    align-items: center;
+  .nav-links {
+    gap: 0.75rem;
   }
 
   .session-badge {
     font-size: 0.7rem;
-    padding: 0.4rem 0.8rem;
   }
 
   .table-header,

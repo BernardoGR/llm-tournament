@@ -10,7 +10,7 @@ const NoMorePairs: React.FC<NoMorePairsProps> = ({ onViewLeaderboard }) => {
       <h3>Voting Complete!</h3>
       <p>
         You've voted on all available pairs. Check out the leaderboard to see
-        the results.
+        the results, or share this tournament with others to get more votes.
       </p>
       <button onClick={onViewLeaderboard} className="btn btn-primary">
         View Leaderboard

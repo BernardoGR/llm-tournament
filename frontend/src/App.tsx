@@ -1,11 +1,24 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { v4 as uuidv4 } from "uuid";
 import "./App.css";
 import TournamentListPage from "./pages/TournamentListPage";
 import CreateTournamentPage from "./pages/CreateTournamentPage";
 import TournamentViewPage from "./pages/TournamentViewPage";
 
 function App() {
+  const [sessionId, setSessionId] = useState<string>("");
+
+  useEffect(() => {
+    // Get or create session ID
+    let storedSessionId = localStorage.getItem("tournament_session_id");
+    if (!storedSessionId) {
+      storedSessionId = uuidv4();
+      localStorage.setItem("tournament_session_id", storedSessionId);
+    }
+    setSessionId(storedSessionId);
+  }, []);
+
   return (
     <Router>
       <div className="App">
@@ -24,6 +37,11 @@ function App() {
               >
                 Create Tournament
               </Link>
+              {sessionId && (
+                <div className="session-badge">
+                  Session: {sessionId.slice(0, 8)}
+                </div>
+              )}
             </div>
           </div>
         </nav>

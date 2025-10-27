@@ -5,9 +5,11 @@ import { api, TournamentDetail, Pair, LeaderboardRow } from "../api";
 import VotingInterface from "../components/VotingInterface";
 import Leaderboard from "../components/Leaderboard";
 import NoMorePairs from "../components/NoMorePairs";
+import ShareButton from "../components/ShareButton";
 
 const TournamentViewPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const tournamentId = parseInt(id!);
   const [tournament, setTournament] = useState<TournamentDetail | null>(null);
   const [currentPair, setCurrentPair] = useState<Pair | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
@@ -36,7 +38,7 @@ const TournamentViewPage: React.FC = () => {
 
   const fetchTournamentData = async () => {
     try {
-      const data = await api.getTournament(parseInt(id!));
+      const data = await api.getTournament(tournamentId);
       setTournament(data);
     } catch (err) {
       setError("Failed to load tournament");
@@ -48,7 +50,7 @@ const TournamentViewPage: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      const pair = await api.getNextPair(parseInt(id!), sessionId);
+      const pair = await api.getNextPair(tournamentId, sessionId);
 
       if (pair === null) {
         // No more pairs available for this session - show leaderboard
@@ -70,7 +72,7 @@ const TournamentViewPage: React.FC = () => {
 
   const fetchLeaderboard = async () => {
     try {
-      const data = await api.getLeaderboard(parseInt(id!));
+      const data = await api.getLeaderboard(tournamentId);
       setLeaderboard(data);
     } catch (err) {
       setError("Failed to load leaderboard");
@@ -83,7 +85,7 @@ const TournamentViewPage: React.FC = () => {
 
     setVoting(true);
     try {
-      await api.castVote(parseInt(id!), {
+      await api.castVote(tournamentId, {
         prompt_a_id: currentPair.prompt_a.id,
         prompt_b_id: currentPair.prompt_b.id,
         winner_prompt_id: winnerId,
@@ -135,10 +137,7 @@ const TournamentViewPage: React.FC = () => {
   return (
     <div className="tournament-view">
       <div className="tournament-header">
-        <div className="header-top">
-          <h1>{tournament.question}</h1>
-          <div className="session-badge">Session: {sessionId.slice(0, 8)}</div>
-        </div>
+        <h1>{tournament.question}</h1>
         <div className="view-controls">
           <button
             onClick={() => setViewMode("voting")}
@@ -157,6 +156,7 @@ const TournamentViewPage: React.FC = () => {
           >
             Leaderboard
           </button>
+          <ShareButton tournamentId={tournamentId} />
         </div>
       </div>
 

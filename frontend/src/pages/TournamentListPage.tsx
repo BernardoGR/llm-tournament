@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { api, Tournament } from "../api";
+import ShareButton from "../components/ShareButton";
 
 const TournamentListPage: React.FC = () => {
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
@@ -60,6 +61,7 @@ const TournamentListPage: React.FC = () => {
                     ? "Start Voting"
                     : "View Details"}
                 </Link>
+                <ShareButton tournamentId={tournament.id} />
               </div>
             </div>
           ))}
