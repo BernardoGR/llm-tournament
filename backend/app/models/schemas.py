@@ -12,6 +12,8 @@ class CreateTournamentRequest(BaseModel):
 
     question: str
     prompts: List[str] = Field(min_length=2)
+    generation_mode: str = Field(pattern="^(manual|llm|mock)$")
+    manual_responses: Optional[List[Optional[str]]] = None
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None
 
@@ -22,6 +24,7 @@ class TournamentSummary(BaseModel):
     id: int
     question: str
     status: str
+    prompt_count: Optional[int] = None
 
 
 class PromptInfo(BaseModel):
@@ -30,6 +33,8 @@ class PromptInfo(BaseModel):
     id: int
     prompt_text: str
     llm_response: Optional[str] = None
+    source: Optional[str] = None
+    latency_ms: Optional[int] = None
 
 
 class TournamentDetail(BaseModel):
@@ -38,6 +43,8 @@ class TournamentDetail(BaseModel):
     id: int
     question: str
     status: str
+    generation_mode: Optional[str] = None
+    error_message: Optional[str] = None
     prompts: List[PromptInfo]
 
 

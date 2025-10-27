@@ -20,5 +20,8 @@ def create_tournament(
     try:
         service = TournamentService(db)
         return service.create_tournament(tournament_data)
+    except ValueError as e:
+        # Handle validation errors (like missing API key)
+        raise HTTPException(status_code=400, detail={"error": str(e)})
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=500, detail={"error": str(e)})

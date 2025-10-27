@@ -2,10 +2,8 @@
 Tournament service layer - business logic for tournament operations.
 """
 
-import random
 from typing import List, Optional
 from sqlmodel import Session, select
-from datetime import datetime
 
 from app.models.tournament import Tournament, Prompt
 from app.models.schemas import (
@@ -14,6 +12,7 @@ from app.models.schemas import (
     TournamentDetail,
     PromptInfo,
 )
+from app.services.generation_service import GenerationService
 
 
 class TournamentService:
@@ -21,15 +20,22 @@ class TournamentService:
 
     def __init__(self, db: Session):
         self.db = db
+        self.generation_service = GenerationService()
 
     def create_tournament(
         self, tournament_data: CreateTournamentRequest
     ) -> TournamentSummary:
-        """Create a new tournament with prompts and mock responses."""
+        """Create a new tournament with prompts and responses."""
+        # Validate manual_responses length if provided
+        if tournament_data.manual_responses:
+            if len(tournament_data.manual_responses) != len(tournament_data.prompts):
+                raise ValueError("manual_responses must have same length as prompts")
+
         # Create tournament
         tournament = Tournament(
             question=tournament_data.question,
             status="pending",
+            generation_mode=tournament_data.generation_mode,
             start_date=tournament_data.start_date,
             end_date=tournament_data.end_date,
         )
@@ -37,33 +43,66 @@ class TournamentService:
         self.db.commit()
         self.db.refresh(tournament)
 
-        # Create prompts with mock responses
-        prompts = []
-        for text in tournament_data.prompts:
-            mock_response = self._generate_mock_response(text)
-            prompt = Prompt(
-                tournament_id=tournament.id,
-                prompt_text=text,
-                llm_response=mock_response,
-            )
-            self.db.add(prompt)
-            prompts.append(prompt)
-        self.db.commit()
+        # Generate responses for each prompt
+        try:
+            prompts = []
+            for idx, prompt_text in enumerate(tournament_data.prompts):
+                manual_response = None
+                if tournament_data.manual_responses:
+                    manual_response = tournament_data.manual_responses[idx]
 
-        # Mark tournament as ready
-        tournament.status = "ready"
-        self.db.add(tournament)
-        self.db.commit()
+                response, source, latency_ms = (
+                    self.generation_service.generate_response(
+                        question=tournament_data.question,
+                        prompt_text=prompt_text,
+                        mode=tournament_data.generation_mode,
+                        manual_response=manual_response,
+                    )
+                )
+
+                prompt = Prompt(
+                    tournament_id=tournament.id,
+                    prompt_text=prompt_text,
+                    llm_response=response,
+                    source=source,
+                    latency_ms=latency_ms,
+                )
+                self.db.add(prompt)
+                prompts.append(prompt)
+
+            self.db.commit()
+
+            # Mark tournament as ready
+            tournament.status = "ready"
+            self.db.add(tournament)
+            self.db.commit()
+
+        except Exception as e:
+            # Mark tournament as failed
+            tournament.status = "failed"
+            tournament.error_message = str(e)
+            self.db.add(tournament)
+            self.db.commit()
+
+        self.db.refresh(tournament)
 
         return TournamentSummary(
-            id=tournament.id, question=tournament.question, status=tournament.status
+            id=tournament.id,
+            question=tournament.question,
+            status=tournament.status,
+            prompt_count=len(tournament_data.prompts),
         )
 
     def get_tournaments(self) -> List[TournamentSummary]:
         """Get all tournaments."""
         tournaments = self.db.exec(select(Tournament)).all()
         return [
-            TournamentSummary(id=t.id, question=t.question, status=t.status)
+            TournamentSummary(
+                id=t.id,
+                question=t.question,
+                status=t.status,
+                prompt_count=len(t.prompts) if t.prompts else 0,
+            )
             for t in tournaments
         ]
 
@@ -82,6 +121,8 @@ class TournamentService:
                 id=prompt.id,
                 prompt_text=prompt.prompt_text,
                 llm_response=prompt.llm_response,
+                source=prompt.source,
+                latency_ms=prompt.latency_ms,
             )
             for prompt in prompts
         ]
@@ -90,21 +131,7 @@ class TournamentService:
             id=tournament.id,
             question=tournament.question,
             status=tournament.status,
+            generation_mode=tournament.generation_mode,
+            error_message=tournament.error_message,
             prompts=prompt_infos,
         )
-
-    def _generate_mock_response(self, prompt_text: str) -> str:
-        """Generate a mock LLM response for a prompt."""
-        mock_responses = [
-            "A gentle explanation perfect for young children, using simple words and relatable examples.",
-            "A more detailed response with helpful analogies that children can understand.",
-            "A creative story-based approach that makes learning fun and memorable.",
-            "A practical explanation that parents can easily use at home.",
-            "A comprehensive answer covering both emotional and factual aspects.",
-            "An interactive approach that encourages questions and engagement.",
-            "A step-by-step breakdown that's easy to follow and remember.",
-            "A visual and descriptive explanation that paints clear mental pictures.",
-        ]
-
-        base_response = random.choice(mock_responses)
-        return f"{base_response} [Response to: {prompt_text[:50]}...]"

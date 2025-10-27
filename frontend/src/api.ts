@@ -1,20 +1,27 @@
 // API configuration and types
 const API_BASE_URL = "http://localhost:8000";
 
+export type GenerationMode = "manual" | "llm" | "mock";
+
 export interface Tournament {
   id: number;
   question: string;
   status: string;
+  prompt_count?: number;
 }
 
 export interface TournamentDetail {
   id: number;
   question: string;
   status: string;
+  generation_mode?: string;
+  error_message?: string;
   prompts: Array<{
     id: number;
     prompt_text: string;
     llm_response?: string;
+    source?: string;
+    latency_ms?: number;
   }>;
 }
 
@@ -42,6 +49,8 @@ export interface LeaderboardRow {
 export interface CreateTournamentRequest {
   question: string;
   prompts: string[];
+  generation_mode: GenerationMode;
+  manual_responses?: (string | null)[];
   start_date?: string;
   end_date?: string;
 }

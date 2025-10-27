@@ -1,10 +1,15 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, CreateTournamentRequest } from "../api";
+import { api, CreateTournamentRequest, GenerationMode } from "../api";
 
 const CreateTournamentPage: React.FC = () => {
   const [question, setQuestion] = useState("");
   const [prompts, setPrompts] = useState<string[]>(["", ""]);
+  const [generationMode, setGenerationMode] = useState<GenerationMode>("mock");
+  const [manualResponses, setManualResponses] = useState<(string | null)[]>([
+    null,
+    null,
+  ]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -12,11 +17,13 @@ const CreateTournamentPage: React.FC = () => {
 
   const addPromptField = () => {
     setPrompts([...prompts, ""]);
+    setManualResponses([...manualResponses, null]);
   };
 
   const removePromptField = (index: number) => {
     if (prompts.length > 2) {
       setPrompts(prompts.filter((_, i) => i !== index));
+      setManualResponses(manualResponses.filter((_, i) => i !== index));
     }
   };
 
@@ -24,6 +31,12 @@ const CreateTournamentPage: React.FC = () => {
     const newPrompts = [...prompts];
     newPrompts[index] = value;
     setPrompts(newPrompts);
+  };
+
+  const updateManualResponse = (index: number, value: string) => {
+    const newResponses = [...manualResponses];
+    newResponses[index] = value.trim() || null;
+    setManualResponses(newResponses);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,19 +55,39 @@ const CreateTournamentPage: React.FC = () => {
       const tournamentData: CreateTournamentRequest = {
         question: question.trim(),
         prompts: validPrompts,
+        generation_mode: generationMode,
       };
 
+      // Add manual responses if in manual mode
+      if (generationMode === "manual") {
+        tournamentData.manual_responses = manualResponses.slice(
+          0,
+          validPrompts.length
+        );
+      }
+
       const newTournament = await api.createTournament(tournamentData);
-      navigate(`/tournaments/${newTournament.id}`);
-    } catch (err) {
+
+      // Navigate directly to the tournament
+      if (newTournament.status === "ready") {
+        navigate(`/tournaments/${newTournament.id}`);
+      } else if (newTournament.status === "failed") {
+        throw new Error("Tournament generation failed");
+      }
+    } catch (err: any) {
       setError(
-        err instanceof Error ? err.message : "Failed to create tournament"
+        err?.response?.data?.error ||
+          err?.message ||
+          "Failed to create tournament"
       );
       console.error(err);
     } finally {
       setLoading(false);
     }
   };
+
+  const validPromptCount = prompts.filter((p) => p.trim().length > 0).length;
+  const canSubmit = validPromptCount >= 2 && !loading;
 
   return (
     <div className="create-tournament">
@@ -75,7 +108,35 @@ const CreateTournamentPage: React.FC = () => {
             placeholder="e.g., How can we explain diabetes to a 5-year-old?"
             required
             rows={3}
+            disabled={loading}
           />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="generation-mode">Generation Mode *</label>
+          <select
+            id="generation-mode"
+            value={generationMode}
+            onChange={(e) =>
+              setGenerationMode(e.target.value as GenerationMode)
+            }
+            disabled={loading}
+          >
+            <option value="mock">Mock (for testing)</option>
+            <option value="manual">Add manually</option>
+            <option value="llm">Generate with LLM API</option>
+          </select>
+
+          {generationMode === "llm" && (
+            <div className="mode-info">
+              <small>✨ Will call OpenAI API to generate responses</small>
+            </div>
+          )}
+          {generationMode === "mock" && (
+            <div className="mode-info">
+              <small>🎭 Example responses will be generated for testing</small>
+            </div>
+          )}
         </div>
 
         <div className="form-group">
@@ -88,12 +149,26 @@ const CreateTournamentPage: React.FC = () => {
                 placeholder={`Prompt ${index + 1}...`}
                 rows={3}
                 required={index < 2}
+                disabled={loading}
               />
+              {generationMode === "manual" && (
+                <textarea
+                  value={manualResponses[index] || ""}
+                  onChange={(e) => updateManualResponse(index, e.target.value)}
+                  placeholder={`Paste model output for Prompt ${
+                    index + 1
+                  } (optional, will fallback to mock if empty)`}
+                  rows={4}
+                  className="manual-response-input"
+                  disabled={loading}
+                />
+              )}
               {prompts.length > 2 && (
                 <button
                   type="button"
                   onClick={() => removePromptField(index)}
                   className="btn btn-secondary btn-small"
+                  disabled={loading}
                 >
                   Remove
                 </button>
@@ -104,6 +179,7 @@ const CreateTournamentPage: React.FC = () => {
             type="button"
             onClick={addPromptField}
             className="btn btn-secondary"
+            disabled={loading}
           >
             Add Another Prompt
           </button>
@@ -114,11 +190,16 @@ const CreateTournamentPage: React.FC = () => {
             type="button"
             onClick={() => navigate("/")}
             className="btn btn-secondary"
+            disabled={loading}
           >
             Cancel
           </button>
-          <button type="submit" disabled={loading} className="btn btn-primary">
-            {loading ? "Creating Tournament..." : "Create Tournament"}
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className="btn btn-primary"
+          >
+            {loading ? "Creating..." : "Create Tournament"}
           </button>
         </div>
       </form>
