@@ -1,5 +1,6 @@
 // API configuration and types
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
+const API_V1 = `${API_BASE_URL}/api/v1`;
 
 export type GenerationMode = "manual" | "llm" | "mock";
 
@@ -69,13 +70,13 @@ export interface VoteRequest {
 // API functions
 export const api = {
   async getTournaments(): Promise<Tournament[]> {
-    const response = await fetch(`${API_BASE_URL}/tournaments`);
+    const response = await fetch(`${API_V1}/tournaments`);
     if (!response.ok) throw new Error("Failed to fetch tournaments");
     return response.json();
   },
 
   async getTournament(id: number): Promise<TournamentDetail> {
-    const response = await fetch(`${API_BASE_URL}/tournaments/${id}`);
+    const response = await fetch(`${API_V1}/tournaments/${id}`);
     if (!response.ok) throw new Error("Failed to fetch tournament");
     return response.json();
   },
@@ -83,7 +84,7 @@ export const api = {
   async createTournament(
     tournament: CreateTournamentRequest
   ): Promise<Tournament> {
-    const response = await fetch(`${API_BASE_URL}/admin/tournaments`, {
+    const response = await fetch(`${API_V1}/admin/tournaments`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -99,7 +100,7 @@ export const api = {
     sessionId: string
   ): Promise<Pair | null> {
     const response = await fetch(
-      `${API_BASE_URL}/tournaments/${tournamentId}/next-pair?session_id=${sessionId}`
+      `${API_V1}/tournaments/${tournamentId}/next-pair?session_id=${sessionId}`
     );
 
     // 204 No Content means no more pairs available
@@ -115,22 +116,19 @@ export const api = {
   },
 
   async castVote(tournamentId: number, vote: VoteRequest): Promise<void> {
-    const response = await fetch(
-      `${API_BASE_URL}/tournaments/${tournamentId}/vote`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(vote),
-      }
-    );
+    const response = await fetch(`${API_V1}/tournaments/${tournamentId}/vote`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(vote),
+    });
     if (!response.ok) throw new Error("Failed to cast vote");
   },
 
   async getLeaderboard(tournamentId: number): Promise<LeaderboardRow[]> {
     const response = await fetch(
-      `${API_BASE_URL}/tournaments/${tournamentId}/leaderboard`
+      `${API_V1}/tournaments/${tournamentId}/leaderboard`
     );
     if (!response.ok) throw new Error("Failed to fetch leaderboard");
     return response.json();

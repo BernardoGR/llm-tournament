@@ -37,8 +37,8 @@ class Tournament(SQLModel, table=True):
 
     id: Optional[int] = Field(default=None, primary_key=True)
     question: str
-    status: str = Field(default="pending")  # pending | ready | failed
-    generation_mode: Optional[str] = None  # manual | llm | mock
+    status: str = Field(default=TournamentStatus.PENDING.value)
+    generation_mode: Optional[str] = None
     error_message: Optional[str] = None
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None
@@ -53,7 +53,7 @@ class Prompt(SQLModel, table=True):
     tournament_id: int = Field(foreign_key="tournament.id", index=True)
     prompt_text: str
     llm_response: Optional[str] = None
-    source: Optional[str] = None  # manual | llm | mock
+    source: Optional[str] = None
     latency_ms: Optional[int] = None
 
     tournament: Tournament = Relationship(back_populates="prompts")

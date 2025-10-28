@@ -21,7 +21,9 @@ class Settings:
     PROJECT_NAME: str = "LLM Tournament API"
 
     # CORS
-    BACKEND_CORS_ORIGINS: list[str] = ["http://localhost:3000"]
+    BACKEND_CORS_ORIGINS: list[str] = os.getenv(
+        "BACKEND_CORS_ORIGINS", "http://localhost:3000"
+    ).split(",")
 
     # OpenAI
     OPENAI_API_KEY: Optional[str] = os.getenv("OPENAI_API_KEY")

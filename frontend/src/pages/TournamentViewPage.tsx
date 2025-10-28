@@ -55,7 +55,6 @@ const TournamentViewPage: React.FC = () => {
       if (pair === null) {
         // No more pairs available for this session - show leaderboard
         setCurrentPair(null);
-
         await fetchLeaderboard();
       } else {
         // Got a pair - show voting interface

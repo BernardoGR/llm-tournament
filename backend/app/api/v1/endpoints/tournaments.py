@@ -2,7 +2,7 @@
 Tournament API endpoints.
 """
 
-from typing import List
+from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session
 
@@ -37,17 +37,13 @@ def get_tournament(tournament_id: int, db: Session = Depends(get_db)):
     return tournament
 
 
-@router.get("/{tournament_id}/next-pair", response_model=PairResponse)
+@router.get("/{tournament_id}/next-pair", response_model=Optional[PairResponse])
 def get_next_pair(
     tournament_id: int, session_id: str = Query(...), db: Session = Depends(get_db)
 ):
     """Get next pair for voting."""
     service = VotingService(db)
     pair = service.get_next_pair(tournament_id, session_id)
-    if not pair:
-        raise HTTPException(
-            status_code=204, detail="No remaining pairs for this session"
-        )
     return pair
 
 
